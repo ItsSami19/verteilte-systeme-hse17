@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_DB: minishop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: shoppass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d minishop"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks:
+      - shop-net
+
+  product-service:
+    build: ./product-service
+    container_name: product-service
+    ports:
+      - "5001:5001"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: minishop
+      DB_USER: shop
+      DB_PASS: shoppass
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:5001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shop-net
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "5002:5002"
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:5001
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: minishop
+      DB_USER: shop
+      DB_PASS: shoppass
+    depends_on:
+      postgres:
+        condition: service_healthy
+      product-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:5002/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shop-net
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5000:5000"
+    depends_on:
+      - product-service
+      - order-service
+    networks:
+      - shop-net
+
+networks:
+  shop-net:
+    driver: bridge
+
+volumes:
+  pgdata:
