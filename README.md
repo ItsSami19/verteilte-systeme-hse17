@@ -44,11 +44,14 @@ docker compose up --build
 - Docker Hub Account (kostenlos auf hub.docker.com)
 - `kubectl` verfügbar (wird automatisch mit Docker Desktop installiert)
 
+---
+
 ### Schritt 1 - Docker Compose stoppen
 
 ```bash
 docker compose down
 ```
+---
 
 ### Schritt 2 - Images auf Docker Hub
 
@@ -59,12 +62,16 @@ baranking/order-service, baranking/frontend) - kein Build und kein Account nöti
 
 Kubernetes zieht sie automatisch beim Deployen.
 
+---
+
 ### Schritt 3 - Kubernetes deployen
 
 ```bash
 kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/
 ```
+
+---
 
 ### Schritt 4 - Status prüfen
 
@@ -73,6 +80,8 @@ kubectl get pods -n minishop
 ```
 
 Alle Pods müssen `STATUS = Running` und `READY = 1/1` zeigen, bevor weitergemacht wird.
+
+---
 
 ### Schritt 5 - Port-Forward starten (alle 3 auf einmal)
 
@@ -85,6 +94,8 @@ kubectl port-forward service/frontend 5000:80 -n minishop
 ```
 
 Alle drei Forwards müssen gleichzeitig laufen. Bei Problemen Strg+c und nochmal den Befehl oben ausführen.
+
+---
 
 ### Schritt 6 - Im Browser öffnen
 
