@@ -50,17 +50,7 @@ docker compose up --build
 docker compose down
 ```
 
-### Schritt 2 - Images bauen
-
-```bash
-docker build -t minishop/product-service:latest ./product-service
-
-docker build -t minishop/order-service:latest   ./order-service
-
-docker build -t minishop/frontend:latest        ./frontend
-```
-
-### Schritt 3 - Images auf Docker Hub
+### Schritt 2 - Images auf Docker Hub
 
 Die YAML-Dateien referenzieren bereits das Repository `baranking/` auf Docker Hub.
 
@@ -69,14 +59,14 @@ baranking/order-service, baranking/frontend) - kein Build und kein Account nöti
 
 Kubernetes zieht sie automatisch beim Deployen.
 
-### Schritt 4 - Kubernetes deployen
+### Schritt 3 - Kubernetes deployen
 
 ```bash
 kubectl apply -f k8s/namespace.yaml
 kubectl apply -f k8s/
 ```
 
-### Schritt 5 - Status prüfen
+### Schritt 4 - Status prüfen
 
 ```bash
 kubectl get pods -n minishop
@@ -84,7 +74,7 @@ kubectl get pods -n minishop
 
 Alle Pods müssen `STATUS = Running` und `READY = 1/1` zeigen, bevor weitergemacht wird.
 
-### Schritt 6 - Port-Forward starten (alle 3 auf einmal)
+### Schritt 5 - Port-Forward starten (alle 3 auf einmal)
 
 ```powershell
 Start-Job { kubectl port-forward service/product-service 5001:5001 -n minishop }
@@ -96,7 +86,7 @@ kubectl port-forward service/frontend 5000:80 -n minishop
 
 Alle drei Forwards müssen gleichzeitig laufen. Bei Problemen Strg+c und nochmal den Befehl oben ausführen.
 
-### Schritt 7 - Im Browser öffnen
+### Schritt 6 - Im Browser öffnen
 
 ```
 http://localhost:5000
